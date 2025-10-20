@@ -255,7 +255,7 @@ def parse_pubmed_references(path):
                 elif ref.find("person-group") is not None:
                     for n in ref.find("person-group"):
                         name = " ".join(
-                            n.xpath("given-names/text()") + n.xpath("surname/text()")
+                            n.xpath("surname/text()") + n.xpath("given-names/text()")
                         )
                         names.append(name)
                 if ref.find("article-title") is not None:
@@ -265,7 +265,7 @@ def parse_pubmed_references(path):
 
                     article_title = ""
                 if ref.find("source") is not None:
-                    journal = ref.find("source").text or ""
+                    journal = "" or ref.find("source").text
                 else:
                     journal = ""
                 if ref.find("year") is not None:
