@@ -396,29 +396,48 @@ def parse_pubmed_caption(path):
     dict_article_meta = parse_article_meta(tree)
     pmid = dict_article_meta["pmid"]
     pmc = dict_article_meta["pmc"]
-
-    figs = tree.findall(".//fig")
-    dict_captions = list()
-    if figs is not None:
-        for fig in figs:
-            fig_id = fig.attrib["id"]
-            fig_label = stringify_children(fig.find("label"))
-            fig_captions = fig.find("caption").getchildren()
-            caption = " ".join([stringify_children(c) for c in fig_captions])
-            graphic = fig.find("graphic")
-            if graphic is not None:
-                graphic_ref = graphic.attrib.values()[0]
-            dict_caption = {
-                "pmid": pmid,
-                "pmc": pmc,
-                "fig_caption": caption,
-                "fig_id": fig_id,
-                "fig_label": fig_label,
-                "graphic_ref": graphic_ref,
-            }
-            dict_captions.append(dict_caption)
-    if not dict_captions:
-        dict_captions = None
+    
+    # Find all figure elements
+    figures = tree.xpath(".//fig[@id]")
+    dict_captions = []
+    
+    for figure in figures:
+        # Extract figure ID
+        fig_id = figure.attrib.get("id", "")
+        
+        # Extract figure label
+        label_node = figure.find("label")
+        fig_label = label_node.text if label_node is not None else ""
+        
+        # Extract figure caption
+        caption_node = figure.find("caption")
+        if caption_node is not None:
+            caption_text = []
+            for text in caption_node.itertext():
+                caption_text.append(text.replace("\n", " ").replace("\t", " ").strip())
+            fig_caption = " ".join(caption_text).strip()
+        else:
+            fig_caption = ""
+        
+        # Extract graphic reference
+        graphic_node = figure.find(".//graphic")
+        if graphic_node is not None:
+            graphic_ref = graphic_node.attrib.get("{http://www.w3.org/1999/xlink}href", "")
+            if not graphic_ref:
+                graphic_ref = graphic_node.attrib.get("href", "")
+        else:
+            graphic_ref = ""
+        
+        dict_caption = {
+            "pmid": pmid,
+            "pmc": pmc,
+            "fig_caption": fig_caption,
+            "fig_id": fig_id,
+            "fig_label": fig_label,
+            "graphic_ref": graphic_ref
+        }
+        dict_captions.append(dict_caption)
+    
     return dict_captions
 
 
