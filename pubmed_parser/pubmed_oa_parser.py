@@ -340,9 +340,9 @@ def parse_pubmed_paragraph(path, all_paragraph=False):
         paragraph_text = stringify_children(paragraph)
         section = paragraph.find("../title")
         if section is not None:
-            section = stringify_children(section).strip()
-        else:
             section = ""
+        else:
+            section = stringify_children(section).strip()
 
         ref_ids = list()
         for reference in paragraph.getchildren():
