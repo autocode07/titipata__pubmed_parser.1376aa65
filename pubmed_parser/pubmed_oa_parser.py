@@ -57,8 +57,14 @@ def flatten_zip_author(author_list):
     """
     Apply zip_author to author_list and flatten it
     """
-    author_zipped_list = map(zip_author, author_list)
-    return list(chain.from_iterable(author_zipped_list))
+    result = zip_author(author_list)
+    flattened = []
+    for item in result:
+        if isinstance(item, (list, tuple)):
+            flattened.extend(item)
+        else:
+            flattened.append(item)
+    return flattened
 
 
 def parse_article_meta(tree):
