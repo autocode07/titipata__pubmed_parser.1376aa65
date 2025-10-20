@@ -49,8 +49,18 @@ def zip_author(author):
     and return the output in 
         [[first_name, last_name, key1], [first_name, last_name, key2]] instead
     """
-    author_zipped = list(zip([[author[0], author[1]]] * len(author[-1]), author[-1]))
-    return list(map(lambda x: x[0] + [x[-1]], author_zipped))
+    if len(author) < 3 or not author[2]:
+        return []
+    
+    first_name = author[0]
+    last_name = author[1]
+    affiliation_keys = author[2]
+    
+    result = []
+    for key in affiliation_keys:
+        result.append([first_name, last_name, key])
+    
+    return result
 
 
 def flatten_zip_author(author_list):
